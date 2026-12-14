@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AntiG · Личная газета</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0c1219);
+      --bg-sec: var(--tg-theme-secondary-bg-color, #141d27);
+      --card: #18222e;
+      --card-open: #1c2836;
+      --border: #253344;
+      --text: var(--tg-theme-text-color, #eef3f8);
+      --muted: var(--tg-theme-hint-color, #8496aa);
+      --accent: var(--tg-theme-button-color, #3390ec);
+      --accent-soft: rgba(51, 144, 236, 0.16);
+      --imp: #ef4444;
+      --imp-bg: rgba(239, 68, 68, 0.14);
+      --imp-border: rgba(239, 68, 68, 0.45);
+      --ok: #22c55e;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: 32px;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 18, 25, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .edition-time {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Source Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tab .cnt {
+      opacity: 0.78;
+      font-weight: 600;
+      margin-left: 4px;
+      font-size: 11px;
+    }
+
+    /* Category Chips */
+    .chips-wrap {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 8px 12px 2px;
+    }
+
+    .chips-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    /* BLUF Lead Box */
+    .bluf {
+      margin: 10px 12px 4px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(51, 144, 236, 0.14), rgba(20, 29, 39, 0.9));
+      border: 1px solid rgba(51, 144, 236, 0.35);
+      border-radius: var(--radius);
+    }
+
+    .bluf-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .bluf-text {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    /* Feed List */
+    .feed {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s, opacity 0.2s;
+    }
+
+    .card.important {
+      border-color: var(--imp-border);
+    }
+
+    .card.read:not(.open) {
+      opacity: 0.62;
+    }
+
+    .card.open {
+      background: var(--card-open);
+      border-color: var(--accent);
+    }
+
+    .card-head {
+      padding: 11px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge-imp {
+      background: var(--imp-bg);
+      color: #fca5a5;
+      border: 1px solid var(--imp-border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-cat {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+      line-height: 1.32;
+    }
+
+    .card-lead {
+      font-size: 13px;
+      color: #b8c7d9;
+      margin: 0;
+    }
+
+    .card-expand-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card.open .card-expand-hint {
+      display: none;
+    }
+
+    /* Expanded Detail Body */
+    .card-body {
+      display: none;
+      padding: 0 12px 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .card.open .card-body {
+      display: block;
+    }
+
+    .card-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      background: #0e151d;
+    }
+
+    .detail-block {
+      margin-top: 10px;
+    }
+
+    .detail-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-text {
+      font-size: 13.5px;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .takeaway-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(51, 144, 236, 0.1);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+    }
+
+    .card.important .takeaway-box {
+      background: var(--imp-bg);
+      border-left-color: var(--imp);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-sec);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .act-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .act-btn.saved {
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(10px);
+      background: #1f2d3d;
+      color: #fff;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <h1>📰 AntiG Газета</h1>
+          <span class="edition-time" id="edition-time">Загрузка...</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-saved">📌 Сохранённые</button>
+      </div>
+      <nav class="tabs" id="source-tabs"></nav>
+    </header>
+
+    <div class="chips-wrap" id="category-chips" style="display:none;"></div>
+
+    <div class="bluf" id="bluf-box" style="display:none;">
+      <div class="bluf-label">Главный вывод выпуска</div>
+      <div class="bluf-text" id="bluf-text"></div>
+    </div>
+
+    <main class="feed" id="feed"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+        } catch (_) {}
+      }
+
+      const LS_READ = "antig_news_read_v1";
+      const LS_SAVED = "antig_news_saved_v1";
+
+      function loadSet(key) {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function saveSet(key, setObj) {
+        try {
+          localStorage.setItem(key, JSON.stringify(Array.from(setObj).slice(-300)));
+        } catch (_) {}
+      }
+
+      const readIds = loadSet(LS_READ);
+      const savedIds = loadSet(LS_SAVED);
+
+      let feedData = null;
+      let activeSource = "top";
+      let activeCategory = "all";
+      let showSavedOnly = false;
+      let openCardId = null;
+
+      const elTime = document.getElementById("edition-time");
+      const elTabs = document.getElementById("source-tabs");
+      const elChips = document.getElementById("category-chips");
+      const elBlufBox = document.getElementById("bluf-box");
+      const elBlufText = document.getElementById("bluf-text");
+      const elFeed = document.getElementById("feed");
+      const elSavedBtn = document.getElementById("btn-saved");
+      const elToast = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove("show"), 2000);
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const SOURCE_DEFS = [
+        { id: "top", label: "🔴 Главное" },
+        { id: "telegram", label: "✈️ Telegram" },
+        { id: "2ch", label: "💬 2ch" },
+        { id: "dtf", label: "📰 DTF" },
+        { id: "reddit", label: "🟠 Reddit" }
+      ];
+
+      function getFilteredItems() {
+        if (!feedData || !Array.isArray(feedData.items)) return [];
+        let items = feedData.items;
+
+        if (showSavedOnly) {
+          return items.filter((it) => savedIds.has(it.id));
+        }
+
+        if (activeSource === "top") {
+          const imp = items.filter((it) => it.important);
+          return imp.length ? imp : items.slice(0, 6);
+        }
+
+        items = items.filter((it) => it.platform === activeSource);
+        if (activeCategory !== "all") {
+          items = items.filter((it) => it.category === activeCategory);
+        }
+        return items;
+      }
+
+      function renderTabs() {
+        elTabs.innerHTML = "";
+        const allItems = (feedData && feedData.items) || [];
+
+        SOURCE_DEFS.forEach((src) => {
+          const count = src.id === "top"
+            ? allItems.filter((i) => i.important).length
+            : allItems.filter((i) => i.platform === src.id).length;
+
+          // Hide empty non-top platforms only if completely missing, except always show top/telegram/2ch
+          if (count === 0 && src.id !== "top" && src.id !== "telegram" && src.id !== "2ch") {
+            return;
+          }
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab" + (!showSavedOnly && activeSource === src.id ? " active" : "");
+          btn.innerHTML = `${src.label}<span class="cnt">${count}</span>`;
+          btn.addEventListener("click", () => {
+            showSavedOnly = false;
+            elSavedBtn.classList.remove("active");
+            activeSource = src.id;
+            activeCategory = "all";
+            openCardId = null;
+            renderAll();
+          });
+          elTabs.appendChild(btn);
+        });
+      }
+
+      function renderChips() {
+        if (showSavedOnly || activeSource === "top" || !feedData) {
+          elChips.style.display = "none";
+          return;
+        }
+        const platformItems = feedData.items.filter((i) => i.platform === activeSource);
+        const cats = [];
+        const seen = new Set();
+        platformItems.forEach((i) => {
+          if (i.category && !seen.has(i.category)) {
+            seen.add(i.category);
+            cats.push(i.category);
+          }
+        });
+
+        if (cats.length <= 1) {
+          elChips.style.display = "none";
+          return;
+        }
+
+        elChips.style.display = "flex";
+        elChips.innerHTML = "";
+
+        const allChip = document.createElement("button");
+        allChip.type = "button";
+        allChip.className = "chip" + (activeCategory === "all" ? " active" : "");
+        allChip.textContent = "Все";
+        allChip.addEventListener("click", () => {
+          activeCategory = "all";
+          openCardId = null;
+          renderChips();
+          renderFeed();
+        });
+        elChips.appendChild(allChip);
+
+        cats.forEach((cat) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip" + (activeCategory === cat ? " active" : "");
+          chip.textContent = cat;
+          chip.addEventListener("click", () => {
+            activeCategory = cat;
+            openCardId = null;
+            renderChips();
+            renderFeed();
+          });
+          elChips.appendChild(chip);
+        });
+      }
+
+      function renderBluf() {
+        if (!showSavedOnly && activeSource === "top" && feedData && feedData.bluf) {
+          elBlufBox.style.display = "block";
+          elBlufText.textContent = feedData.bluf;
+        } else {
+          elBlufBox.style.display = "none";
+        }
+      }
+
+      function renderFeed() {
+        const items = getFilteredItems();
+        elFeed.innerHTML = "";
+
+        if (!items.length) {
+          elFeed.innerHTML = `<div class="empty">${
+            showSavedOnly
+              ? "Пока нет сохранённых новостей. Откройте любую карточку и нажмите «📌 Сохранить»."
+              : "В этой рубрике пока нет свежих материалов."
+          }</div>`;
+          return;
+        }
+
+        items.forEach((item) => {
+          const isOpen = openCardId === item.id;
+          const isRead = readIds.has(item.id);
+          const isSaved = savedIds.has(item.id);
+
+          const card = document.createElement("article");
+          card.className = "card"
+            + (item.important ? " important" : "")
+            + (isRead ? " read" : "")
+            + (isOpen ? " open" : "");
+
+          const head = document.createElement("div");
+          head.className = "card-head";
+          head.innerHTML = `
+            <div class="card-meta">
+              <div class="badges">
+                ${item.important ? `<span class="badge-imp">🔴 ВАЖНО</span>` : ""}
+                <span class="badge-cat">${escapeHtml(item.category || item.platform)}</span>
+              </div>
+              <span>${escapeHtml(item.source || "")}</span>
+            </div>
+            <h2 class="card-title">${escapeHtml(item.title)}</h2>
+            <p class="card-lead">${escapeHtml(item.lead)}</p>
+            <div class="card-expand-hint">
+              <span>Развернуть разбор ↓</span>
+              ${isSaved ? "<span>📌</span>" : ""}
+            </div>
+          `;
+
+          head.addEventListener("click", () => {
+            if (openCardId === item.id) {
+              openCardId = null;
+            } else {
+              openCardId = item.id;
+              readIds.add(item.id);
+              saveSet(LS_READ, readIds);
+            }
+            renderFeed();
+          });
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          let bodyHtml = "";
+          if (item.image_url) {
+            bodyHtml += `<img class="card-img" src="${escapeHtml(item.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" />`;
+          }
+          if (item.analysis) {
+            bodyHtml += `
+              <div class="detail-block">
+                <div class="detail-label">Контекст и логика</div>
+                <p class="detail-text">${escapeHtml(item.analysis)}</p>
+              </div>
+            `;
+          }
+          if (item.takeaway) {
+            bodyHtml += `
+              <div class="takeaway-box">
+                <strong>Вывод:</strong> ${escapeHtml(item.takeaway)}
+              </div>
+            `;
+          }
+          body.innerHTML = bodyHtml;
+
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+
+          // Discuss with bot button
+          const discussBtn = document.createElement("button");
+          discussBtn.type = "button";
+          discussBtn.className = "act-btn primary";
+          discussBtn.textContent = "💬 Разобрать с ботом";
+          discussBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const payload = JSON.stringify({
+              action: "deep_dive",
+              id: item.id,
+              title: item.title,
+              url: item.url || "",
+              source: item.source || "",
+              lead: item.lead || ""
+            });
+            if (tg && tg.initData && typeof tg.sendData === "function") {
+              try {
+                tg.sendData(payload);
+                return;
+              } catch (_) {}
+            }
+            showToast("Откройте газету через кнопку клавиатуры в боте");
+          });
+          actions.appendChild(discussBtn);
+
+          // Save button
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "act-btn" + (isSaved ? " saved" : "");
+          saveBtn.textContent = isSaved ? "📌 Сохранено" : "📌 Сохранить";
+          saveBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (savedIds.has(item.id)) {
+              savedIds.delete(item.id);
+              showToast("Убрано из сохранённых");
+            } else {
+              savedIds.add(item.id);
+              showToast("Сохранено");
+            }
+            saveSet(LS_SAVED, savedIds);
+            renderFeed();
+          });
+          actions.appendChild(saveBtn);
+
+          // Source link
+          if (item.url) {
+            const linkBtn = document.createElement("a");
+            linkBtn.className = "act-btn";
+            linkBtn.href = item.url;
+            linkBtn.target = "_blank";
+            linkBtn.rel = "noopener noreferrer";
+            linkBtn.textContent = "🔗 Оригинал";
+            linkBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (tg && typeof tg.openLink === "function") {
+                e.preventDefault();
+                tg.openLink(item.url);
+              }
+            });
+            actions.appendChild(linkBtn);
+          }
+
+          body.appendChild(actions);
+          card.appendChild(head);
+          card.appendChild(body);
+          elFeed.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderChips();
+        renderBluf();
+        renderFeed();
+      }
+
+      elSavedBtn.addEventListener("click", () => {
+        showSavedOnly = !showSavedOnly;
+        elSavedBtn.classList.toggle("active", showSavedOnly);
+        openCardId = null;
+        renderAll();
+      });
+
+      async function loadFeed() {
+        try {
+          const resp = await fetch("./data/feed.json?t=" + Date.now(), { cache: "no-store" });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          feedData = await resp.json();
+          elTime.textContent = feedData.updated_kyiv ? "Выпуск " + feedData.updated_kyiv : "Свежий выпуск";
+          renderAll();
+        } catch (err) {
+          elTime.textContent = "Нет данных";
+          elFeed.innerHTML = `<div class="empty">Не удалось загрузить выпуск газеты. Нажмите «🔄 Обновить выпуск» в боте.</div>`;
+        }
+      }
+
+      loadFeed();
+    })();
+  </script>
+</body>
+</html>
