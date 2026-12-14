@@ -7,18 +7,18 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0c1219);
-      --bg-sec: var(--tg-theme-secondary-bg-color, #141d27);
+      --bg: #0c1219;
+      --bg-sec: #141d27;
       --card: #18222e;
-      --card-open: #1c2836;
-      --border: #253344;
-      --text: var(--tg-theme-text-color, #eef3f8);
-      --muted: var(--tg-theme-hint-color, #8496aa);
-      --accent: var(--tg-theme-button-color, #3390ec);
-      --accent-soft: rgba(51, 144, 236, 0.16);
+      --card-open: #1e2a38;
+      --border: #2a3a4d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
       --imp: #ef4444;
-      --imp-bg: rgba(239, 68, 68, 0.14);
-      --imp-border: rgba(239, 68, 68, 0.45);
+      --imp-bg: rgba(239, 68, 68, 0.16);
+      --imp-border: rgba(239, 68, 68, 0.5);
       --ok: #22c55e;
       --radius: 12px;
       --radius-sm: 8px;
@@ -175,9 +175,9 @@
     /* BLUF Lead Box */
     .bluf {
       margin: 10px 12px 4px;
-      padding: 10px 12px;
-      background: linear-gradient(135deg, rgba(51, 144, 236, 0.14), rgba(20, 29, 39, 0.9));
-      border: 1px solid rgba(51, 144, 236, 0.35);
+      padding: 11px 13px;
+      background: #142233;
+      border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: var(--radius);
     }
 
@@ -448,6 +448,8 @@
         try {
           tg.ready();
           tg.expand();
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#0c1219");
+          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#0c1219");
         } catch (_) {}
       }
 
